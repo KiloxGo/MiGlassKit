@@ -1,22 +1,60 @@
 # MiGlassKit
 
-Android View and Jetpack Compose libraries for Xiaomi HyperOS native Soft Light Glass inside an app's own window. The libraries use Xiaomi's installed renderer. An ordinary solid background remains available when glass is disabled or the device cannot apply the native material.
+![Xiaomi 14 Ultra running the Compose sample at the same scroll position, with native glass on the left and the solid toolbar on the right](research/evidence/release-xiaomi-target36/compose-comparison.png)
 
-## Build and package
+## Verified compatibility
 
-JDK 17 or 21, Android SDK Platform 36 and Build Tools 36.1.0. Set `ANDROID_HOME` or the untracked `sdk.dir` in `local.properties`.
+| Test device | ROM / Android API | App target SDK | Observed result |
+| --- | --- | --- | --- |
+| Xiaomi 14 Ultra | HyperOS `OS4.0.2.0.XNACNXM` / API 37 | 36 | Native glass rendered in the View lab and Compose sample. |
+| Xiaomi 14 Ultra | Same ROM / API 37 | 37 | An app built from the packaged Maven artifacts rendered native Compose glass. |
+| AOSP ARM64 emulator | API 36 | 36 and 37 | Solid fallback rendered. View lifecycle and Compose interaction tests passed. |
 
-```sh
-export ANDROID_HOME="$HOME/Library/Android/sdk"
-./gradlew bundleLocalRelease :playground:assembleDebugAndroidTest \
-  :miglass-core:lintDebug :miglass-compose:lintDebug :playground:lintDebug
+MiGlassKit uses Xiaomi's installed renderer to apply Soft Light Glass inside an Android app's own window. The libraries declare `minSdk 30`. The table lists the tested configurations. When native glass is unavailable or disabled, the toolbar uses a solid background. [Compatibility details](research/COMPATIBILITY.md) · [Release verification](research/RELEASE.md)
+
+## Quick start
+
+Add the [local Maven repository](#local-maven-setup) from the `0.3.0-rc01` bundle. Place the glass surface over the content it should sample in the same window.
+
+### Android View
+
+```kotlin
+implementation("dev.miglasskit:miglass-core:0.3.0-rc01")
 ```
 
-The package is written to `build/distributions/MiGlassKit-0.3.0-rc01.zip`. It includes the local Maven repository, the playground APK, and validation notes. Standalone AARs are under the two modules' `build/outputs/aar` directories. The Maven repository also supplies Kotlin and Compose dependency metadata.
+In an existing `FrameLayout` named `overlay`, add the glass toolbar after the backdrop. `toolbarContent` is your foreground View.
 
-## Add the dependency
+```kotlin
+val heightPx = (64 * overlay.resources.displayMetrics.density).roundToInt()
+val glass = MiGlassView(overlay.context).apply {
+    material = MiGlassMaterial.Soft
+    addView(toolbarContent)
+}
+overlay.addView(
+    glass,
+    FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, heightPx, Gravity.BOTTOM),
+)
+```
 
-For a separate app, extract the bundle and add its `maven` directory as a Gradle repository in `dependencyResolutionManagement.repositories`. Keep Google's Maven repository and Maven Central for AndroidX and Kotlin dependencies.
+### Jetpack Compose
+
+```kotlin
+implementation("dev.miglasskit:miglass-compose:0.3.0-rc01")
+```
+
+Inside your Compose overlay, wrap your existing controls in `MiGlassSurface`. It uses the `Soft` preset by default.
+
+```kotlin
+MiGlassSurface(modifier = Modifier.fillMaxWidth().height(64.dp)) {
+    ToolbarContent()
+}
+```
+
+The Compose artifact includes `miglass-core` transitively and was built with Compose 1.9.5. Set `material` to `null` to display the solid background. `onStatusChanged` reports pending, plain, applied and unavailable states. `Applied` means the native calls completed for the current surface. [Runnable View lab](playground/src/main/kotlin/dev/miglasskit/playground/ProbeActivity.kt) · [Runnable Compose sample](playground/src/main/kotlin/dev/miglasskit/playground/GlassDemoActivity.kt)
+
+## Local Maven setup
+
+Extract `MiGlassKit-0.3.0-rc01.zip`. In the consuming app's `settings.gradle.kts`, add the extracted `maven/` directory to `dependencyResolutionManagement.repositories`. Keep `google()` and `mavenCentral()` for AndroidX and Kotlin dependencies.
 
 ```kotlin
 maven {
@@ -25,53 +63,40 @@ maven {
 }
 ```
 
-Add the View library with `implementation("dev.miglasskit:miglass-core:0.3.0-rc01")`. For Compose, use `implementation("dev.miglasskit:miglass-compose:0.3.0-rc01")` in a Compose-enabled app. The Compose module brings in the core transitively and was built using Compose 1.9.5. For same-build use, depend on `project(":miglass-core")` or `project(":miglass-compose")`.
+Within this Gradle build, use `implementation(project(":miglass-core"))` or `implementation(project(":miglass-compose"))`.
 
-## View and Compose samples
+## Build from source
 
-```kotlin
-val toolbar = MiGlassView(context).apply {
-    cornerRadiusDp = 24f
-    fallbackColor = 0xFF20242C.toInt()
-    material = MiGlassMaterial.Soft
-    addView(navigationControls)
-}
-```
-
-Size the `MiGlassView` in the app layout and apply changes on the UI thread. It rebuilds the native layer after material or measured geometry changes and discards it on detach. Set `material = null` to retain the solid fallback. `Reference` and `Soft` are editable through `MiGlassMaterial.Glass.copy()`. The library keeps native units and internal field mapping separate from the public material model.
-
-```kotlin
-MiGlassSurface(
-    modifier = Modifier.fillMaxWidth().height(64.dp),
-    material = MiGlassMaterial.Soft,
-    cornerRadius = 24.dp,
-) {
-    NavigationControls()
-}
-```
-
-Place the surface over the content it should sample, in the same window. The AndroidView-backed material sits under the composable controls. The surface takes its size from its modifier or foreground content. In either UI toolkit, `onStatusChanged` reports pending, plain, applied, and unavailable states. `Applied` means native calls completed for the current layer. Visual validation establishes rendering on a particular ROM.
-
-## Playground and tests
-
-Install on an authorized device, using its explicit ADB serial.
+Use JDK 17 or 21, Android SDK Platform 36 and Build Tools 36.1.0. Set `ANDROID_HOME` or set `sdk.dir` in the untracked `local.properties`.
 
 ```sh
-adb="$ANDROID_HOME/platform-tools/adb"
+./gradlew bundleLocalRelease :playground:assembleDebugAndroidTest \
+  :miglass-core:lintDebug :miglass-compose:lintDebug :playground:lintDebug
+```
+
+The bundle at `build/distributions/MiGlassKit-0.3.0-rc01.zip` contains the Maven repository, playground APK and validation notes. Standalone AARs are available under each library module's `build/outputs/aar/`.
+
+## Run the playground
+
+With Android Platform-Tools on your path, install the APK on an authorized device.
+
+```sh
 serial='YOUR_TEST_DEVICE_SERIAL'
-"$adb" -s "$serial" install -r playground/build/outputs/apk/debug/playground-debug.apk
-"$adb" -s "$serial" shell am start -W -n dev.miglasskit.playground/.ProbeActivity
+adb -s "$serial" install -r playground/build/outputs/apk/debug/playground-debug.apk
+adb -s "$serial" shell am start -W -n dev.miglasskit.playground/.ProbeActivity
 ```
 
-- In the View lab, pause the pattern to compare Plain, Native blur and Native glass. Switch tone presets or edit IOR, saturation, brightness and darkening. The blur control switches between two tested pairs of physical pixel radii.
-- Open **Compose sample** to try a floating toolbar over scrollable content. Use **Previous**, **Next** and **Turn glass off** to compare behavior and appearance.
+- In the View lab, pause the pattern to compare native glass, native blur and a solid background. Switch presets or edit refraction, saturation, brightness and darkening.
+- Open **Compose sample** to see the floating toolbar over scrolling content. Use **Turn glass off** to compare the same scroll position with a solid toolbar.
 
-Install the test APK alongside the playground to repeat the lifecycle and Compose checks. Choose `expectNative=true` on the validated Xiaomi ROM and `expectNative=false` on AOSP.
+## Run instrumented tests
+
+Install the test APK alongside the playground. The example checks the fallback path on AOSP. Set `expectNative=true` to exercise the native path on a verified ROM that allows installation of the test APK.
 
 ```sh
-"$adb" -s "$serial" install -r playground/build/outputs/apk/androidTest/debug/playground-debug-androidTest.apk
-"$adb" -s "$serial" shell am instrument -w -e expectNative false \
+adb -s "$serial" install -r playground/build/outputs/apk/androidTest/debug/playground-debug-androidTest.apk
+adb -s "$serial" shell am instrument -w -e expectNative false \
   dev.miglasskit.playground.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
-See [release verification](research/RELEASE.md), [compatibility](research/COMPATIBILITY.md), [upstream sources](research/UPSTREAM.md), and the Phase 0 and Phase 1 evidence ([Phase 0](research/GATE-0.md), [Phase 1](research/PHASE-1.md)).
+The AOSP runs passed both instrumented tests. On the Xiaomi 14 Ultra, verification used screenshots and direct interaction with the playground after the phone's installer declined the separate test APK. [Phase 0 native rendering](research/GATE-0.md) · [Phase 1 presets](research/PHASE-1.md) · [Upstream research and attribution](research/UPSTREAM.md)
