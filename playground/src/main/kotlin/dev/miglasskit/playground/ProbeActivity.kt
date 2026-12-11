@@ -2,6 +2,7 @@ package dev.miglasskit.playground
 
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -31,10 +32,9 @@ class ProbeActivity : Activity() {
     private lateinit var iorButton: Button
     private lateinit var radiiButton: Button
     private lateinit var presetButton: Button
+    private lateinit var editorButton: Button
     private var mode = Mode.PLAIN
-    private var soft = false
-    private var ior = 4f
-    private var sharp = false
+    private var glass = MiGlassMaterial.Reference
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,10 +59,20 @@ class ProbeActivity : Activity() {
             }
         }
 
-        root.addView(TextView(this).apply {
-            text = "MiGlassKit"
-            textSize = 20f
-            setTextColor(Color.BLACK)
+        root.addView(LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            addView(TextView(this@ProbeActivity).apply {
+                text = "MiGlassKit"
+                textSize = 20f
+                setTextColor(Color.BLACK)
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(Button(this@ProbeActivity).apply {
+                text = "Compose sample"
+                isAllCaps = false
+                setOnClickListener {
+                    startActivity(Intent(this@ProbeActivity, GlassDemoActivity::class.java))
+                }
+            })
         })
         status = TextView(this).apply {
             textSize = 14f
@@ -97,14 +107,18 @@ class ProbeActivity : Activity() {
         iorButton = Button(this).apply {
             isAllCaps = false
             setOnClickListener {
-                ior = if (ior == 4f) 1.25f else 4f
+                glass = glass.copy(ior = if (glass.ior == 4f) 1.25f else 4f)
                 select(Mode.GLASS)
             }
         }
         radiiButton = Button(this).apply {
             isAllCaps = false
             setOnClickListener {
-                sharp = !sharp
+                glass = if (glass.smallBlurPx == 110) {
+                    glass.copy(smallBlurPx = 8, largeBlurPx = 24)
+                } else {
+                    glass.copy(smallBlurPx = 110, largeBlurPx = 110)
+                }
                 select(Mode.GLASS)
             }
         }
@@ -115,11 +129,29 @@ class ProbeActivity : Activity() {
         presetButton = Button(this).apply {
             isAllCaps = false
             setOnClickListener {
-                soft = !soft
+                val preset = if (isTone(MiGlassMaterial.Reference)) MiGlassMaterial.Soft else MiGlassMaterial.Reference
+                glass = glass.copy(
+                    saturation = preset.saturation,
+                    brightness = preset.brightness,
+                    darkening = preset.darkening,
+                )
                 select(Mode.GLASS)
             }
         }
-        root.addView(presetButton)
+        editorButton = Button(this).apply {
+            text = "Edit material"
+            isAllCaps = false
+            setOnClickListener {
+                showMaterialEditor(this@ProbeActivity, glass) { edited ->
+                    glass = edited
+                    select(Mode.GLASS)
+                }
+            }
+        }
+        root.addView(LinearLayout(this).apply {
+            addView(presetButton, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(editorButton, LinearLayout.LayoutParams(0, -2, 1f))
+        })
         root.addView(Button(this).apply {
             text = "Pause pattern"
             isAllCaps = false
@@ -134,12 +166,6 @@ class ProbeActivity : Activity() {
 
     private fun select(selected: Mode) {
         mode = selected
-        val preset = if (soft) MiGlassMaterial.Soft else MiGlassMaterial.Reference
-        val glass = if (sharp) {
-            preset.copy(ior = ior, smallBlurPx = 8, largeBlurPx = 24)
-        } else {
-            preset.copy(ior = ior)
-        }
         val newMaterial = when (mode) {
             Mode.PLAIN -> null
             Mode.BLUR -> MiGlassMaterial.Blur
@@ -147,7 +173,11 @@ class ProbeActivity : Activity() {
         }
         iorButton.text = "IOR ${glass.ior}"
         radiiButton.text = "Blur ${glass.smallBlurPx}/${glass.largeBlurPx} px"
-        presetButton.text = if (soft) "Preset: Soft" else "Preset: Reference"
+        presetButton.text = when {
+            isTone(MiGlassMaterial.Soft) -> "Preset: Soft"
+            isTone(MiGlassMaterial.Reference) -> "Preset: Reference"
+            else -> "Preset: Custom"
+        }
         surface.material = newMaterial
         updateStatus(surface.status)
     }
@@ -157,6 +187,7 @@ class ProbeActivity : Activity() {
         iorButton.isEnabled = showGlassControls
         radiiButton.isEnabled = showGlassControls
         presetButton.isEnabled = showGlassControls
+        editorButton.isEnabled = showGlassControls
         status.text = when (current) {
             MiGlassView.Status.Plain -> "Plain background"
             MiGlassView.Status.Pending -> "Preparing ${mode.label.lowercase()}"
@@ -164,6 +195,10 @@ class ProbeActivity : Activity() {
             is MiGlassView.Status.Unavailable -> "${mode.label} unavailable. Plain background restored.\n${current.reason}"
         }
     }
+
+    private fun isTone(preset: MiGlassMaterial.Glass): Boolean =
+        glass.saturation == preset.saturation && glass.brightness == preset.brightness &&
+            glass.darkening == preset.darkening
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).roundToInt()
 }

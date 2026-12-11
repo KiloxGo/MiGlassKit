@@ -1,9 +1,13 @@
 package dev.miglasskit
 
 import android.content.Context
+import android.database.ContentObserver
 import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.drawable.GradientDrawable
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import android.util.AttributeSet
 import android.view.View
 import android.view.ViewOutlineProvider
@@ -56,7 +60,18 @@ class MiGlassView @JvmOverloads constructor(
     private var appliedHeight = 0
     private var pendingMaterial: MiGlassMaterial? = null
     private var observer: ViewTreeObserver? = null
+    private var observesBlurSetting = false
+    private var systemBlurDisabled = false
     private val preDraw = ViewTreeObserver.OnPreDrawListener(::render)
+    private val blurObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) {
+            if (!isAttachedToWindow) return
+            val disabled = readSystemBlurDisabled()
+            if (systemBlurDisabled == disabled) return
+            systemBlurDisabled = disabled
+            refresh()
+        }
+    }
 
     private fun refresh() {
         configDirty = true
@@ -66,10 +81,25 @@ class MiGlassView @JvmOverloads constructor(
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         observer = viewTreeObserver.also { it.addOnPreDrawListener(preDraw) }
+        systemBlurDisabled = readSystemBlurDisabled()
+        try {
+            context.contentResolver.registerContentObserver(
+                Settings.Secure.getUriFor(BACKGROUND_BLUR_SETTING),
+                false,
+                blurObserver,
+            )
+            observesBlurSetting = true
+        } catch (_: SecurityException) {
+            // Some ROMs do not expose this setting to third-party apps.
+        }
         refresh()
     }
 
     override fun onDetachedFromWindow() {
+        if (observesBlurSetting) {
+            context.contentResolver.unregisterContentObserver(blurObserver)
+            observesBlurSetting = false
+        }
         observer?.takeIf { it.isAlive }?.removeOnPreDrawListener(preDraw)
         observer = null
         layer?.let(::removeView)
@@ -82,12 +112,12 @@ class MiGlassView @JvmOverloads constructor(
     private fun render(): Boolean {
         if (!isAttachedToWindow || width == 0 || height == 0) return true
         val carrier = layer
+        val geometryChanged = carrier != null && status == Status.Applied &&
+            (carrier.width != appliedWidth || carrier.height != appliedHeight)
         if (carrier == null || carrier.parent !== this || configDirty ||
-            width != appliedWidth || height != appliedHeight
+            geometryChanged
         ) {
             configDirty = false
-            appliedWidth = width
-            appliedHeight = height
             val selected = material
             val failure = selected?.let(::unavailableReason)
             pendingMaterial = selected.takeIf { failure == null }
@@ -112,14 +142,23 @@ class MiGlassView @JvmOverloads constructor(
             setStatus(Status.Unavailable(failure))
             return false
         }
+        appliedWidth = carrier.width
+        appliedHeight = carrier.height
         setStatus(Status.Applied)
         return true
     }
 
     private fun unavailableReason(selected: MiGlassMaterial): String? {
         if (!isHardwareAccelerated) return "Window is not hardware accelerated"
+        if (systemBlurDisabled) return "System background blur is disabled"
         val missing = NativeGlass.missingMethods(selected)
         return if (missing.isEmpty()) null else "Unavailable methods: ${missing.joinToString()}"
+    }
+
+    private fun readSystemBlurDisabled(): Boolean = try {
+        Settings.Secure.getInt(context.contentResolver, BACKGROUND_BLUR_SETTING, -1) == 0
+    } catch (_: SecurityException) {
+        false
     }
 
     private fun setStatus(value: Status) {
@@ -147,5 +186,9 @@ class MiGlassView @JvmOverloads constructor(
         }
         layer = carrier
         addView(carrier, 0, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+    }
+
+    private companion object {
+        const val BACKGROUND_BLUR_SETTING = "background_blur_enable"
     }
 }

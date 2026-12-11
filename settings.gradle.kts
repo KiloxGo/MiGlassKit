@@ -17,3 +17,4 @@ dependencyResolutionManagement {
 rootProject.name = "MiGlassKit"
 include(":playground")
 include(":miglass-core")
+include(":miglass-compose")

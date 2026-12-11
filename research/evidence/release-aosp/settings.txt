@@ -1,0 +1,3 @@
+Initial Native glass unavailable. Plain background restored. Unavailable methods: setMiBackgroundBlurMode, setMiViewBlurMode, setMiBackgroundBlurRadius, setMiViewMaterialType, setMiGlassBlurRadius, setMiGlass
+Disabled Native glass unavailable. Plain background restored. System background blur is disabled
+Restored Native glass unavailable. Plain background restored. Unavailable methods: setMiBackgroundBlurMode, setMiViewBlurMode, setMiBackgroundBlurRadius, setMiViewMaterialType, setMiGlassBlurRadius, setMiGlass

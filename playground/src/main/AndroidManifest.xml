@@ -4,6 +4,7 @@
         android:hardwareAccelerated="true"
         android:label="MiGlassKit"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity android:name=".GlassDemoActivity" android:exported="false" />
         <activity
             android:name=".ProbeActivity"
             android:exported="true">

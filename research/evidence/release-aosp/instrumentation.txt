@@ -1,0 +1,7 @@
+
+dev.miglasskit.playground.ComposeGlassTest:.
+dev.miglasskit.playground.ViewLifecycleTest:.
+
+Time: 6.017
+
+OK (2 tests)

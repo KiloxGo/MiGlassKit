@@ -1,0 +1,2 @@
+Editor applied a custom material on the phone.
+I/MiGlassKit(32027): Applied Glass(smallBlurPx=110, largeBlurPx=110, ior=4.0, saturation=1.4, brightness=0.13, darkening=0.3)

@@ -1,5 +1,6 @@
 plugins {
-    id("com.android.library") version "9.1.1"
+    id("com.android.library")
+    id("maven-publish")
 }
 
 android {
@@ -10,4 +11,5 @@ android {
     defaultConfig {
         minSdk = 30
     }
+    publishing { singleVariant("release") { withSourcesJar() } }
 }

@@ -1,0 +1,10 @@
+--------- beginning of main
+I/MiGlassKitPlayground( 2669): device=unknown Android SDK built for arm64 build=13818094 api=36 target=36
+D/MiGlassKit( 2669): setMiBackgroundBlurMode absent or filtered
+D/MiGlassKit( 2669): setMiViewBlurMode absent or filtered
+D/MiGlassKit( 2669): setMiBackgroundBlurRadius absent or filtered
+D/MiGlassKit( 2669): setMiViewMaterialType absent or filtered
+D/MiGlassKit( 2669): setMiGlassBlurRadius absent or filtered
+D/MiGlassKit( 2669): setMiGlass absent or filtered
+D/MiGlassKit( 2669): setMiGlassClip absent or filtered
+D/MiGlassKit( 2669): setMiGlassSdfMaxSize absent or filtered
