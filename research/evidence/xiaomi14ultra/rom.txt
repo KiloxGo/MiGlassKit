@@ -1,0 +1,17 @@
+ro.product.manufacturer=Xiaomi
+ro.product.model=24031PN0DC
+ro.product.device=aurora
+ro.mi.os.version.name=OS4.0
+ro.mi.os.version.incremental=OS4.0.2.0.XNACNXM
+ro.mi.os.version.code=4
+ro.build.version.incremental=OS4.0.2.0.XNACNXM
+ro.build.version.sdk=37
+ro.boot.verifiedbootstate=green
+ro.boot.vbmeta.device_state=locked
+persist.sys.background_blur_supported=true
+persist.sys.advanced_visual_release=6
+persist.sys.bionic_material_supported=true
+background_blur_enable=1
+hidden_api_policy=null
+hidden_api_policy_pre_p_apps=null
+hidden_api_policy_p_apps=null

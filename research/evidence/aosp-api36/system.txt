@@ -1,0 +1,3 @@
+ro.product.model=Android SDK built for arm64
+ro.build.version.sdk=36
+ro.build.version.incremental=13818094

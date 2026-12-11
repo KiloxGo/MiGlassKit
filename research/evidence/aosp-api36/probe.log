@@ -1,0 +1,19 @@
+I/MiGlassKitProbe( 2866): device=unknown Android SDK built for arm64 build=13818094 api=36 target=36
+I/MiGlassKitProbe( 2866): probe setMiGlass(float[]) -> NoSuchMethodException (absent or filtered)
+I/MiGlassKitProbe( 2866): probe setMiViewMaterialType(int) -> NoSuchMethodException (absent or filtered)
+I/MiGlassKitProbe( 2866): probe setMiGlassBlurRadius(int, int) -> NoSuchMethodException (absent or filtered)
+I/MiGlassKitProbe( 2866): probe setGlassBloom(float[]) -> NoSuchMethodException (absent or filtered)
+I/MiGlassKitProbe( 2866): probe setMiGlassSdfMaxSize(float, float) -> NoSuchMethodException (absent or filtered)
+I/MiGlassKitProbe( 2866): probe setMiGlassClip(float, float, float, float) -> NoSuchMethodException (absent or filtered)
+I/MiGlassKitProbe( 2866): probe setMiBackgroundBlurEnhanceFlag(int, int) -> NoSuchMethodException (absent or filtered)
+I/MiGlassKitProbe( 2866): probe setMiBackgroundBlurMode(int) -> NoSuchMethodException (absent or filtered)
+I/MiGlassKitProbe( 2866): probe setMiBackgroundBlurRadius(int) -> NoSuchMethodException (absent or filtered)
+I/MiGlassKitProbe( 2866): probe setMiViewBlurMode(int) -> NoSuchMethodException (absent or filtered)
+I/MiGlassKitProbe( 2866): probe setMiBackgroundBlurType(int) -> NoSuchMethodException (absent or filtered)
+I/MiGlassKitProbe( 2866): probe setMixEffectEnabled(boolean) -> NoSuchMethodException (absent or filtered)
+I/MiGlassKitProbe( 2866): probe setMiBackgroundBlendColors(ArrayList) -> NoSuchMethodException (absent or filtered)
+I/MiGlassKitProbe( 2866): probe clearMiBackgroundBlendColor() -> NoSuchMethodException (absent or filtered)
+I/MiGlassKitProbe( 2866): probe setMiBlurWinType(int) -> NoSuchMethodException (absent or filtered)
+I/MiGlassKitProbe( 2866): probe setPassWindowBlurEnabled(boolean) -> NoSuchMethodException (absent or filtered)
+I/MiGlassKitProbe( 2866): Native blur unavailable. unresolved methods: setMiBackgroundBlurMode, setMiViewBlurMode, setMiBackgroundBlurRadius, setMiViewMaterialType
+I/MiGlassKitProbe( 2866): Native glass unavailable. unresolved methods: setMiBackgroundBlurMode, setMiViewBlurMode, setMiBackgroundBlurRadius, setMiViewMaterialType, setMiGlass, setMiGlassBlurRadius

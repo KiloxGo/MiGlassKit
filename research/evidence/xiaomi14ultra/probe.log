@@ -1,0 +1,62 @@
+I/MiGlassKitProbe(15967): device=Xiaomi 24031PN0DC build=OS4.0.2.0.XNACNXM api=37 target=36
+I/MiGlassKitProbe(15967): probe setMiGlass(float[]) -> void
+I/MiGlassKitProbe(15967): probe setMiViewMaterialType(int) -> void
+I/MiGlassKitProbe(15967): probe setMiGlassBlurRadius(int, int) -> void
+I/MiGlassKitProbe(15967): probe setGlassBloom(float[]) -> void
+I/MiGlassKitProbe(15967): probe setMiGlassSdfMaxSize(float, float) -> void
+I/MiGlassKitProbe(15967): probe setMiGlassClip(float, float, float, float) -> void
+I/MiGlassKitProbe(15967): probe setMiBackgroundBlurEnhanceFlag(int, int) -> void
+I/MiGlassKitProbe(15967): probe setMiBackgroundBlurMode(int) -> void
+I/MiGlassKitProbe(15967): probe setMiBackgroundBlurRadius(int) -> void
+I/MiGlassKitProbe(15967): probe setMiViewBlurMode(int) -> void
+I/MiGlassKitProbe(15967): probe setMiBackgroundBlurType(int) -> void
+I/MiGlassKitProbe(15967): probe setMixEffectEnabled(boolean) -> void
+I/MiGlassKitProbe(15967): probe setMiBackgroundBlendColors(ArrayList) -> void
+I/MiGlassKitProbe(15967): probe clearMiBackgroundBlendColor() -> void
+I/MiGlassKitProbe(15967): probe setMiBlurWinType(int) -> boolean
+I/MiGlassKitProbe(15967): probe setPassWindowBlurEnabled(boolean) -> boolean
+I/MiGlassKitProbe(15967): apply BLUR setMiBackgroundBlurMode -> void
+I/MiGlassKitProbe(15967): apply BLUR setMiViewBlurMode -> void
+I/MiGlassKitProbe(15967): apply BLUR setMiBackgroundBlurRadius -> void
+I/MiGlassKitProbe(15967): apply BLUR setMiViewMaterialType -> void
+I/MiGlassKitProbe(15967): Native blur calls completed. Visual result pending.
+I/MiGlassKitProbe(15967): glass settings ior=4.0 radii=110/110px
+I/MiGlassKitProbe(15967): apply GLASS setMiBackgroundBlurMode -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiViewBlurMode -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiBackgroundBlurRadius -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiGlassClip -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiGlassSdfMaxSize -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiGlassBlurRadius -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiGlass -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiViewMaterialType -> void
+I/MiGlassKitProbe(15967): Native glass calls completed. Visual result pending.
+I/MiGlassKitProbe(15967): glass settings ior=4.0 radii=8/24px
+I/MiGlassKitProbe(15967): apply GLASS setMiBackgroundBlurMode -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiViewBlurMode -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiBackgroundBlurRadius -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiGlassClip -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiGlassSdfMaxSize -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiGlassBlurRadius -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiGlass -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiViewMaterialType -> void
+I/MiGlassKitProbe(15967): Native glass calls completed. Visual result pending.
+I/MiGlassKitProbe(15967): glass settings ior=1.25 radii=8/24px
+I/MiGlassKitProbe(15967): apply GLASS setMiBackgroundBlurMode -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiViewBlurMode -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiBackgroundBlurRadius -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiGlassClip -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiGlassSdfMaxSize -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiGlassBlurRadius -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiGlass -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiViewMaterialType -> void
+I/MiGlassKitProbe(15967): Native glass calls completed. Visual result pending.
+I/MiGlassKitProbe(15967): glass settings ior=4.0 radii=8/24px
+I/MiGlassKitProbe(15967): apply GLASS setMiBackgroundBlurMode -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiViewBlurMode -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiBackgroundBlurRadius -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiGlassClip -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiGlassSdfMaxSize -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiGlassBlurRadius -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiGlass -> void
+I/MiGlassKitProbe(15967): apply GLASS setMiViewMaterialType -> void
+I/MiGlassKitProbe(15967): Native glass calls completed. Visual result pending.
