@@ -2,7 +2,7 @@
     <application
         android:allowBackup="false"
         android:hardwareAccelerated="true"
-        android:label="MiGlassKit Phase 0"
+        android:label="MiGlassKit"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity
             android:name=".ProbeActivity"

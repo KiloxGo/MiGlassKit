@@ -1,21 +1,37 @@
-# MiGlassKit Phase 0
+# MiGlassKit
 
-A Kotlin Android View playground for testing whether an ordinary APK can render Xiaomi HyperOS 4 native Soft Light Glass against its own app window. It also exposes an OEM blur control and a plain, solid fallback.
+A Kotlin Android View library and playground for Xiaomi HyperOS native Soft Light Glass in an app's own window. The library uses the mobile OS renderer and supplies a solid background when the native methods are unavailable.
 
 ## Build
 
-Use JDK 17 or 21, Android SDK Platform 36 and Build Tools 36.1.0. Provide the Android SDK path via `ANDROID_HOME` or an untracked `local.properties` with `sdk.dir`. The pinned Gradle Wrapper resolves dependencies from Google's Maven repository and Maven Central.
+Use JDK 17 or 21, Android SDK Platform 36 and Build Tools 36.1.0. Provide the SDK path via `ANDROID_HOME` or an untracked `local.properties` with `sdk.dir`.
 
 ```sh
 export ANDROID_HOME="$HOME/Library/Android/sdk"
-./gradlew :playground:assembleDebug :playground:lintDebug
+./gradlew :miglass-core:assembleRelease :playground:assembleDebug :miglass-core:lintDebug :playground:lintDebug
 ```
 
-APK: `playground/build/outputs/apk/debug/playground-debug.apk`. The package is `dev.miglasskit.playground` and requests no permissions.
+- Library AAR at `miglass-core/build/outputs/aar/miglass-core-release.aar`.
+- Test APK at `playground/build/outputs/apk/debug/playground-debug.apk`. The package is `dev.miglasskit.playground` and requests no permissions.
 
-## Run on a test device
+## Use in an Android View layout
 
-Unlock the authorized USB-debugging device before starting. Use its ADB serial in the commands below.
+Add `implementation(project(":miglass-core"))` to an app in the same Gradle build. The library supports API 30 and up for fallback behavior and uses Kotlin's standard library. An app using the standalone AAR must also resolve the standard library.
+
+```kotlin
+val glass = MiGlassView(context).apply {
+    cornerRadiusDp = 24f
+    fallbackColor = 0xFF20242C.toInt()
+    material = MiGlassMaterial.Soft
+    addView(navigationControls)
+}
+```
+
+Size the `MiGlassView` in the app's existing layout and add regular content above its material layer. Set `material = null` for the plain background. Change material or radius on the UI thread. The component creates a fresh native layer on material or size changes and discards it on detach or when a call fails. Use `status` or `onStatusChanged` for diagnostics. `Applied` indicates that the native calls completed for the current layer. Device-level visual verification determines whether the calls render the intended effect.
+
+`MiGlassMaterial.Reference` holds the Phase 0 test settings. `Soft` adjusts saturation, brightness, and darkening independently of the blur radii. The raw tuple and private method mappings remain internal.
+
+## Run the playground
 
 ```sh
 adb="$ANDROID_HOME/platform-tools/adb"
@@ -25,16 +41,8 @@ serial='YOUR_TEST_DEVICE_SERIAL'
 "$adb" -s "$serial" shell am start -W -n dev.miglasskit.playground/.ProbeActivity
 ```
 
-1. Pause the pattern for screenshots at a fixed position. Capture the **Plain**, **Native blur**, and **Native glass** modes with the same orientation and background placement.
-2. Resume the pattern and observe whether stripes bend or shift as they cross the rounded perimeter and whether edge lighting follows the material. Use the blur mode to check whether both effects can be explained by ordinary blur. The status text reports call outcomes. It leaves the appearance for visual verification.
-3. Tap **Plain** to replace the native carrier with a fresh solid View. Tap either native mode again to test reapplication. Rotation recreates the playground in Plain mode.
-4. Once the test app is in front, collect a screenshot and a short recording. Scope logcat to the test PID. On AOSP, try both native modes and verify the plain background and unavailable status remain functional.
+1. Tap **Pause pattern** and choose **Native glass**. Tap **Preset: Reference** to switch between Reference and Soft with the same background, geometry, and blur radii.
+2. Use **Blur 110/110 px** to switch to **8/24 px** and **IOR 4.0** to switch to **1.25** for an isolated refraction comparison.
+3. Use **Native blur** and **Plain** as controls. On an unsupported device, choose **Native glass** and check for the unavailable message and solid fallback.
 
-```sh
-pid=$("$adb" -s "$serial" shell pidof dev.miglasskit.playground)
-"$adb" -s "$serial" logcat --pid="$pid" -d -v brief MiGlassKitProbe:I AndroidRuntime:E art:W '*:S'
-"$adb" -s "$serial" exec-out screencap -p > screenshot.png
-"$adb" -s "$serial" exec-out screenrecord --time-limit 6 --output-format=h264 - > motion.h264
-```
-
-For a controlled comparison, pause the pattern in Native glass mode, tap **Blur 110/110 px** to select **8/24 px**, and capture the same scene at **IOR 4.0** and **IOR 1.25**. This changes only slot 32 of the 42-float preset between the IOR captures. See [upstream evidence](research/UPSTREAM.md) and [Gate 0](research/GATE-0.md).
+See [Phase 1 validation](research/PHASE-1.md), [Gate 0 evidence](research/GATE-0.md), and [upstream sources](research/UPSTREAM.md). The standalone Phase 0 probe can be reproduced from commit `4de5300`.

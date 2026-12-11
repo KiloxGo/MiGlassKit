@@ -4,42 +4,45 @@ import android.app.Activity
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Outline
 import android.graphics.Paint
-import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.Gravity
 import android.view.View
-import android.view.ViewOutlineProvider
-import android.view.ViewTreeObserver
 import android.view.WindowInsets
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
-import dev.miglasskit.playground.NativeGlassProbe.GlassSettings
-import dev.miglasskit.playground.NativeGlassProbe.Mode
+import dev.miglasskit.MiGlassMaterial
+import dev.miglasskit.MiGlassView
 import kotlin.math.roundToInt
 
 class ProbeActivity : Activity() {
-    private lateinit var probe: NativeGlassProbe
+    private enum class Mode(val label: String) {
+        PLAIN("Plain"),
+        BLUR("Native blur"),
+        GLASS("Native glass"),
+    }
+
+    private lateinit var surface: MiGlassView
     private lateinit var status: TextView
-    private lateinit var stage: FrameLayout
     private lateinit var iorButton: Button
     private lateinit var radiiButton: Button
-    private var carrier: View? = null
-    private var settings = GlassSettings()
+    private lateinit var presetButton: Button
+    private var mode = Mode.PLAIN
+    private var soft = false
+    private var ior = 4f
+    private var sharp = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Log.i(
-            NativeGlassProbe.TAG,
+            "MiGlassKitPlayground",
             "device=${Build.MANUFACTURER} ${Build.MODEL} build=${Build.VERSION.INCREMENTAL} " +
                 "api=${Build.VERSION.SDK_INT} target=${applicationInfo.targetSdkVersion}",
         )
-        probe = NativeGlassProbe()
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -57,7 +60,7 @@ class ProbeActivity : Activity() {
         }
 
         root.addView(TextView(this).apply {
-            text = "MiGlassKit Phase 0"
+            text = "MiGlassKit"
             textSize = 20f
             setTextColor(Color.BLACK)
         })
@@ -70,7 +73,16 @@ class ProbeActivity : Activity() {
         root.addView(status)
 
         val backdrop = BackdropView(this)
-        stage = FrameLayout(this).apply { addView(backdrop, FrameLayout.LayoutParams(-1, -1)) }
+        surface = MiGlassView(this).apply {
+            onStatusChanged = { updateStatus(it) }
+        }
+        val stage = FrameLayout(this).apply {
+            addView(backdrop, FrameLayout.LayoutParams(-1, -1))
+            addView(surface, FrameLayout.LayoutParams(-1, dp(112), Gravity.CENTER).apply {
+                marginStart = dp(32)
+                marginEnd = dp(32)
+            })
+        }
         root.addView(stage, LinearLayout.LayoutParams(-1, 0, 1f))
 
         val modes = LinearLayout(this)
@@ -85,14 +97,14 @@ class ProbeActivity : Activity() {
         iorButton = Button(this).apply {
             isAllCaps = false
             setOnClickListener {
-                settings = settings.copy(ior = if (settings.ior == 4f) 1.25f else 4f)
+                ior = if (ior == 4f) 1.25f else 4f
                 select(Mode.GLASS)
             }
         }
         radiiButton = Button(this).apply {
             isAllCaps = false
             setOnClickListener {
-                settings = settings.copy(sharp = !settings.sharp)
+                sharp = !sharp
                 select(Mode.GLASS)
             }
         }
@@ -100,6 +112,14 @@ class ProbeActivity : Activity() {
             addView(iorButton, LinearLayout.LayoutParams(0, -2, 1f))
             addView(radiiButton, LinearLayout.LayoutParams(0, -2, 1f))
         })
+        presetButton = Button(this).apply {
+            isAllCaps = false
+            setOnClickListener {
+                soft = !soft
+                select(Mode.GLASS)
+            }
+        }
+        root.addView(presetButton)
         root.addView(Button(this).apply {
             text = "Pause pattern"
             isAllCaps = false
@@ -112,66 +132,37 @@ class ProbeActivity : Activity() {
         select(Mode.PLAIN)
     }
 
-    private fun select(mode: Mode) {
-        iorButton.text = "IOR ${settings.ior}"
-        radiiButton.text = "Blur ${settings.smallRadius}/${settings.largeRadius} px"
-        iorButton.isEnabled = false
-        radiiButton.isEnabled = false
-        val candidate = replaceCarrier(plain = mode == Mode.PLAIN)
-        if (mode == Mode.PLAIN) {
-            status.text = if (probe.canAttempt(Mode.GLASS)) {
-                "Plain background. Select a native test."
-            } else {
-                "Plain background. Native glass unavailable in this app process."
-            }
-            return
+    private fun select(selected: Mode) {
+        mode = selected
+        val preset = if (soft) MiGlassMaterial.Soft else MiGlassMaterial.Reference
+        val glass = if (sharp) {
+            preset.copy(ior = ior, smallBlurPx = 8, largeBlurPx = 24)
+        } else {
+            preset.copy(ior = ior)
         }
-
-        status.text = "Checking ${mode.label.lowercase()}…"
-        val observer = stage.viewTreeObserver
-        observer.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
-            override fun onPreDraw(): Boolean {
-                if (observer.isAlive) observer.removeOnPreDrawListener(this)
-                if (carrier !== candidate || !candidate.isAttachedToWindow) return true
-
-                val result = probe.apply(candidate, mode, settings)
-                iorButton.isEnabled = result.keepCarrier && mode == Mode.GLASS
-                radiiButton.isEnabled = iorButton.isEnabled
-                status.text = if (result.keepCarrier) {
-                    result.message
-                } else {
-                    // Remove the possibly partially configured render node before drawing.
-                    replaceCarrier(plain = true)
-                    "${result.message}\nPlain background restored."
-                }
-                // The status or carrier changed during pre-draw and needs a fresh layout.
-                return false
-            }
-        })
+        val newMaterial = when (mode) {
+            Mode.PLAIN -> null
+            Mode.BLUR -> MiGlassMaterial.Blur
+            Mode.GLASS -> glass
+        }
+        iorButton.text = "IOR ${glass.ior}"
+        radiiButton.text = "Blur ${glass.smallBlurPx}/${glass.largeBlurPx} px"
+        presetButton.text = if (soft) "Preset: Soft" else "Preset: Reference"
+        surface.material = newMaterial
+        updateStatus(surface.status)
     }
 
-    private fun replaceCarrier(plain: Boolean): View {
-        carrier?.let(stage::removeView)
-        val corner = dp(24).toFloat()
-        val surface = View(this).apply {
-            background = GradientDrawable().apply {
-                cornerRadius = corner
-                setColor(if (plain) 0xFF20242C.toInt() else Color.TRANSPARENT)
-            }
-            outlineProvider = object : ViewOutlineProvider() {
-                override fun getOutline(view: View, outline: Outline) {
-                    outline.setRoundRect(0, 0, view.width, view.height, corner)
-                }
-            }
-            clipToOutline = true
+    private fun updateStatus(current: MiGlassView.Status) {
+        val showGlassControls = current == MiGlassView.Status.Applied && mode == Mode.GLASS
+        iorButton.isEnabled = showGlassControls
+        radiiButton.isEnabled = showGlassControls
+        presetButton.isEnabled = showGlassControls
+        status.text = when (current) {
+            MiGlassView.Status.Plain -> "Plain background"
+            MiGlassView.Status.Pending -> "Preparing ${mode.label.lowercase()}"
+            MiGlassView.Status.Applied -> "${mode.label} applied"
+            is MiGlassView.Status.Unavailable -> "${mode.label} unavailable. Plain background restored.\n${current.reason}"
         }
-        val params = FrameLayout.LayoutParams(-1, dp(112), Gravity.CENTER).apply {
-            marginStart = dp(32)
-            marginEnd = dp(32)
-        }
-        stage.addView(surface, params)
-        carrier = surface
-        return surface
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).roundToInt()

@@ -11,7 +11,11 @@ android {
         applicationId = "dev.miglasskit.playground"
         minSdk = 30
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1-phase0"
+        versionCode = 2
+        versionName = "0.2-phase1"
     }
+}
+
+dependencies {
+    implementation(project(":miglass-core"))
 }
